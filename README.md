@@ -1,85 +1,112 @@
-# Nopelist 🚫
+# Nopelist
 
 > chrome extension that blocks the sites u waste time on
 
-just paste a link and its blocked. thats literally it. u can also make a schedule, lock urself in when u got exams coming up, and see how many times u tried to sneak back in lol. no accounts, no tracking, everything stays in ur browser local storage.
+just paste a link and its blocked. thats literally it.
+
+u can also make a schedule, lock urself in when exams are coming up, and see how many times u tried to sneak back in lol.
+
+no accounts, no tracking, everything stays in ur browser's local storage.
 
 made by [Gaurab Pantha](https://gaurabdev.com)
 
----
 
-## ✨ what it even do
 
-- **paste anything.** `youtube.com`, a whole `https://` link, `*.reddit.com`, `localhost`, or even an IP address. it cleans it up for u automatically so u dont gotta type it all perfect or whatever.
-- **block a whole site or just one part.** `youtube.com` blocks everything on there, `://://youtube.com` blocks only shorts so u can still watch normal vids.
-- **schedule.** only block at certain times, like during school hours or weekdays. overnight works too (like `22:00` to `06:00`).
-- **lock me in.** pick `30 min`, `1h`, `2h` or `4h`. until the timer runs out u cant turn blocking off, pause it, or delete a site. if u try to mess with the extensions storage data in devtools it just gets undone automatically by the background script lol.
-- **pause for 5 min, 15 min or 1 hour.** on the block page there is an *"i really need it"* button, but u have to wait through a 10 seconds countdown first (u can still back out). after that it pauses for 5 mins and takes u to the page.
-- **slip counter.** tally marks for every site u tried to open, a 7 day chart, and ur top sites u keep trying to sneak into.
-- **quick ways to block.** hit *"block this site"* in the popup menu, right click on any page or link, or press `Alt+Shift+B` shortcut to toggle blocking super fast.
-- **bulk add, export ur list, and write ur own custom block page message.**
-- **tabs u already got open get blocked right away when u add the site.**
-- **light mode by default, dark mode with the sun/moon button.** it remembers what u picked.
+## what it does
 
----
+- **paste any link.** `youtube.com`, a full `https://` link, `*.reddit.com`, `localhost`, or even an IP address. it cleans up the link automatically so u don't have to worry about formatting.
+- **block a whole website or just a part of it.** block an entire domain or use a specific URL pattern to block only certain pages.
+- **schedules.** choose when websites should be blocked, like during school hours or on weekdays. overnight schedules work too, for example `22:00` to `06:00`.
+- **lock in mode.** choose `30 min`, `1h`, `2h` or `4h`. while the timer is running, u can't disable blocking, pause it or delete sites from inside the extension.
+- **storage protection.** if u try changing the extension's storage through devtools during a lock, the background script restores the locked settings.
+- **temporary pause.** sometimes u actually need a blocked website. the block page has an "i really need it" button. wait 10 seconds and blocking pauses for 5 minutes before opening the page.
+- **slip counter.** keeps track of how many times u tried visiting blocked sites. there's also a 7 day chart and a list of the sites u try opening the most.
+- **quick blocking.** use the popup, right click on a page or link, or press `Alt+Shift+B` to block a website.
+- **bulk add and export.** add multiple websites together, export ur blocklist and set a custom message for the block page.
+- **already open tabs.** tabs that are already open get redirected when u add a website to the blocklist.
+- **themes.** light mode is enabled by default. u can switch to dark mode using the sun/moon button, and it remembers ur choice.
 
-## 🚀 how to install (since its not on web store yet)
 
-1. download or clone this repo
-2. open chrome and go to `chrome://extensions`
-3. turn on **Developer mode** in the top right corner
-4. click **Load unpacked** and select the `nopelist` folder
-5. pin it to ur toolbar and ur good to go
 
----
+## how to install
 
-## 📁 files and code structure
+nopelist isn't available on the chrome web store yet, so u need to install it manually.
+
+1. download or clone this repository.
+2. open chrome and go to `chrome://extensions`.
+3. enable Developer mode from the top right corner.
+4. click on Load unpacked.
+5. select the `nopelist` folder.
+6. pin the extension to ur toolbar.
+
+thats it, ur ready to use it.
+
+
+
+## project structure
 
 ```text
 nopelist/
-├── manifest.json     # extension settings (Manifest V3 metadata stuff)
-├── background.js     # the main blocking engine, schedule checks, lock timers, and shortcut handlers
-├── common.js         # link cleanup functions and schedule math stuff that every page uses
-├── ui.js             # small drawing helpers (site stickers, tally marks, layout renderers)
-├── theme.js          # sets light/dark mode before the page loads so u dont get flashbanged
-├── popup.html        # the popup window layout u see when clicking the icon
-├── popup.js          # popup click triggers and button listeners
-├── options.html      # advanced dashboard settings page layout
-├── options.js        # settings logic, lock managers, and stats math
-├── blocked.html      # the custom page u see instead of the distracting website
-├── blocked.js        # countdown handler for the delay pause button logic
-├── base.css          # shared stylesheet styles and both theme colors
-└── fonts/            # Inter font folder, cut down to just the letters used
+├── manifest.json     # extension settings and permissions
+├── background.js     # blocking engine, schedules and lock timers
+├── common.js         # shared functions and schedule calculations
+├── ui.js             # UI drawing helpers
+├── theme.js          # light and dark mode setup
+├── popup.html        # extension popup layout
+├── popup.js          # popup actions and event handlers
+├── options.html      # settings and statistics dashboard
+├── options.js        # settings, locks and stats logic
+├── blocked.html      # page shown when a website is blocked
+├── blocked.js        # handles the temporary pause countdown
+├── base.css          # shared styles and theme colors
+└── fonts/            # locally stored Inter font files
 ```
 
 ---
 
-## ⚙️ how it works inside
+## how it works
 
-for every site on ur custom list, `background.js` registers a chrome `declarativeNetRequest` rule that redirects the page to `blocked.html` and passes along the original link u were trying to open. it never reads whats inside ur text pages or messages at all. u can read more inside [`PRIVACY.md`](./PRIVACY.md).
+nopelist uses chrome's `declarativeNetRequest` API to block websites.
 
----
+when u add a website, the extension creates a redirect rule. whenever u try opening that website, chrome redirects u to the extension's own `blocked.html` page.
 
-## 🤷‍♂️ things it cant do (limitations)
+the original URL is passed along so the extension knows which website u were trying to visit.
 
-- **sites that change pages without reloading** (like how youtube updates the page without refreshing) only show the block page after u hit reload or open a new tab.
-- `chrome://` internal pages cant be blocked cuz google engine security doesnt allow extensions to touch them.
-- lock in mode stops everything inside Nopelist settings, but u can still disable or completely uninstall the extension from `chrome://extensions`. i cant stop that with code, thats just a built in chrome safety thing for users.
+it doesn't read the content of ur pages or messages. the blocking system works through URL matching and redirects.
 
----
+everything is stored locally in ur browser. there's no account system or external server needed.
 
-## 🔒 permissions u gotta give
-
-| permission | why it needs it |
-| :--- | :--- |
-| `storage` | saves ur block lists, custom schedules and slip stats safely on ur own device. |
-| `alarms` | turns the schedule on and off, ends temporary pauses and clears locks on time. |
-| `declarativeNetRequest` | sends distracting sites to the block page interceptor. |
-| `contextMenus` | the right click mouse "Block this site" quick button. |
-| `access to all sites` | chrome framework needs this for running redirects, and to instantly move tabs u already got open. |
+check [PRIVACY.md](./PRIVACY.md) for more information.
 
 ---
 
-## 🙏 credits
+## limitations
 
-- **font:** [Inter](https://github.com) by The Inter Project Authors, SIL Open Font License 1.1
+there are a few things that nopelist can't do because of how chrome works.
+
+- **single page websites:** websites like youtube can change pages without reloading. sometimes the blocking page will only appear after refreshing or opening a new tab.
+- **chrome internal pages:** URLs like `chrome://settings` can't be blocked by extensions.
+- **lock mode:** lock mode prevents changing settings inside nopelist while the timer is active. it also restores protected storage if someone tries to modify it through devtools. however, chrome still allows users to disable or uninstall extensions from `chrome://extensions`. extensions can't completely prevent that.
+
+---
+
+## permissions
+
+| permission | why it's needed |
+|---|---|
+| `storage` | saves blocked sites, schedules, settings and statistics locally. |
+| `alarms` | handles schedules, lock timers and temporary pauses. |
+| `declarativeNetRequest` | redirects blocked websites to the block page. |
+| `contextMenus` | adds the block option to the right click menu. |
+| access to all sites | allows blocking rules to work across websites and handles tabs that are already open. |
+
+---
+
+## credits
+
+- **Inter:** [Inter font](https://github.com/rsms/inter) by The Inter Project Authors.
+- **License:** SIL Open Font License 1.1.
+
+---
+
+made by [Gaurab Pantha](https://gaurabdev.com)
